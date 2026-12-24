@@ -2,9 +2,9 @@
 
 module.exports = grammar({
   name: "aiken",
+  extras: ($) => [/\s/, $.module_comment, $.definition_comment, $.comment],
   conflicts: ($) => [
     [$._type_annotation, $.expression],
-    [$.expression, $.when],
     [$._expression_or_fields, $.pipeline],
     [$._expression_or_fields, $.trace_if_false],
     [$.pipeline, $.trace],
@@ -13,13 +13,7 @@ module.exports = grammar({
   rules: {
     source_file: ($) =>
       repeat(
-        choice(
-          $._definition,
-          $.decorator,
-          $.module_comment,
-          $.definition_comment,
-          $.comment,
-        ),
+        choice($._definition, $.decorator),
       ),
     _definition: ($) =>
       choice(
@@ -79,7 +73,7 @@ module.exports = grammar({
         "type",
         $.type_definition,
         block(
-          repeat1(choice($.any_comment, $.decorator, $.type_enum_variant)),
+          repeat1(choice($.decorator, $.type_enum_variant)),
         ),
       ),
     type_enum_variant: ($) =>
@@ -144,7 +138,7 @@ module.exports = grammar({
         seq(optional($.identifier), optional($.function_arguments)),
         block(
           seq(
-            repeat(choice($.function, $.validator_hook, $.any_comment)),
+            repeat(choice($.function, $.validator_hook)),
             optional($.validator_fallback),
           ),
         ),
@@ -229,7 +223,6 @@ module.exports = grammar({
       prec.right(
         seq(
           choice(
-            seq($.any_comment, optional($.expression)),
             $.identifier,
             $.match_pattern,
             $.field_access,
@@ -242,6 +235,7 @@ module.exports = grammar({
             prec(1, $.bin_op),
             $.bytes,
             $.bytearray_literal,
+            $.curve_point,
             $.pipeline,
             $.assignment,
             $.trace,
@@ -271,7 +265,7 @@ module.exports = grammar({
       seq(
         "(",
         repeat_separated_by(
-          choice($.type_definition, $._expression_or_fields),
+          choice($.type_definition, $._expression_or_fields, $.discard),
           ",",
         ),
         ")",
@@ -308,7 +302,7 @@ module.exports = grammar({
         "when",
         $.expression,
         "is",
-        block(repeat1(choice($.when_case, $.any_comment))),
+        block(repeat1($.when_case)),
       ),
     when_case: ($) =>
       prec.right(
@@ -421,7 +415,7 @@ module.exports = grammar({
     match_pattern: ($) =>
       prec.right(
         seq(
-          optional(seq($.identifier, ".")),
+          optional(seq(choice($.identifier, $.type_identifier), ".")),
           $.type_identifier,
           optional(
             seq(
@@ -438,7 +432,7 @@ module.exports = grammar({
     match_pattern_fields: ($) =>
       prec.right(
         seq(
-          optional(seq($.identifier, ".")),
+          optional(seq(choice($.identifier, $.type_identifier), ".")),
           $.type_identifier,
           "{",
           optional(
@@ -453,7 +447,8 @@ module.exports = grammar({
           "}",
         ),
       ),
-    match_pattern_argument: ($) => choice($.expression, $.discard),
+    match_pattern_argument: ($) =>
+      choice($._expression_or_fields, $.discard),
 
     list: ($) =>
       choice(
@@ -497,23 +492,14 @@ module.exports = grammar({
         optional("pub"),
         "const",
         $.identifier,
-        optional(seq(":", choice($.type_definition, $.tuple, $.pair, $.list))),
+        optional(seq(":", $._type_annotation)),
         "=",
         $.constant_value,
       ),
     constant_value: ($) =>
       choice(
-        $.int,
-        $.string,
-        $.bytes,
-        $.bytearray_literal,
-        $.bool,
-        $.list,
-        $.tuple,
-        $.pair,
-        $.match_pattern,
-        $.match_pattern_fields,
-        $.identifier,
+        $._expression_or_fields,
+        block(repeat($._expression_or_fields)),
       ),
 
     // Trace: trace expr, trace label: arg1, arg2, ...
@@ -537,6 +523,18 @@ module.exports = grammar({
 
     bool: (_$) => choice("True", "False"),
 
+    // BLS12-381 points: #<Bls12_381, G1>"..."
+    curve_point: ($) =>
+      seq(
+        "#",
+        "<",
+        $.type_identifier,
+        ",",
+        $.type_identifier,
+        ">",
+        $.string_inner,
+      ),
+
     string: ($) => seq("@", $.string_inner),
     bytes: ($) => seq(optional("#"), $.string_inner),
     bytearray_literal: ($) => seq("#", $.list),
@@ -545,8 +543,6 @@ module.exports = grammar({
     escape: (_$) => token(/\\./),
 
     //  Comments
-    any_comment: ($) =>
-      choice($.module_comment, $.definition_comment, $.comment),
     module_comment: (_$) => token(seq("////", /.*/)),
     definition_comment: (_$) => token(seq("///", /.*/)),
     comment: (_$) => token(seq("//", /.*/)),

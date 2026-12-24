@@ -19,29 +19,6 @@
     }
   },
   {
-    "type": "any_comment",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": false,
-      "required": true,
-      "types": [
-        {
-          "type": "comment",
-          "named": true
-        },
-        {
-          "type": "definition_comment",
-          "named": true
-        },
-        {
-          "type": "module_comment",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
     "type": "assignment",
     "named": true,
     "fields": {},
@@ -279,15 +256,11 @@
           "named": true
         },
         {
+          "type": "function_type",
+          "named": true
+        },
+        {
           "type": "identifier",
-          "named": true
-        },
-        {
-          "type": "list",
-          "named": true
-        },
-        {
-          "type": "pair",
           "named": true
         },
         {
@@ -306,51 +279,34 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
-      "required": true,
+      "multiple": true,
+      "required": false,
       "types": [
         {
-          "type": "bool",
-          "named": true
-        },
-        {
-          "type": "bytearray_literal",
-          "named": true
-        },
-        {
-          "type": "bytes",
-          "named": true
-        },
-        {
-          "type": "identifier",
-          "named": true
-        },
-        {
-          "type": "int",
-          "named": true
-        },
-        {
-          "type": "list",
-          "named": true
-        },
-        {
-          "type": "match_pattern",
+          "type": "expression",
           "named": true
         },
         {
           "type": "match_pattern_fields",
           "named": true
-        },
+        }
+      ]
+    }
+  },
+  {
+    "type": "curve_point",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
         {
-          "type": "pair",
+          "type": "string_inner",
           "named": true
         },
         {
-          "type": "string",
-          "named": true
-        },
-        {
-          "type": "tuple",
+          "type": "type_identifier",
           "named": true
         }
       ]
@@ -482,10 +438,6 @@
       "required": true,
       "types": [
         {
-          "type": "any_comment",
-          "named": true
-        },
-        {
           "type": "assignment",
           "named": true
         },
@@ -510,11 +462,11 @@
           "named": true
         },
         {
-          "type": "error_term",
+          "type": "curve_point",
           "named": true
         },
         {
-          "type": "expression",
+          "type": "error_term",
           "named": true
         },
         {
@@ -997,6 +949,10 @@
         {
           "type": "expression",
           "named": true
+        },
+        {
+          "type": "match_pattern_fields",
+          "named": true
         }
       ]
     }
@@ -1119,10 +1075,6 @@
           "named": true
         },
         {
-          "type": "comment",
-          "named": true
-        },
-        {
           "type": "constant",
           "named": true
         },
@@ -1131,19 +1083,11 @@
           "named": true
         },
         {
-          "type": "definition_comment",
-          "named": true
-        },
-        {
           "type": "function",
           "named": true
         },
         {
           "type": "import",
-          "named": true
-        },
-        {
-          "type": "module_comment",
           "named": true
         },
         {
@@ -1292,6 +1236,10 @@
       "required": true,
       "types": [
         {
+          "type": "discard",
+          "named": true
+        },
+        {
           "type": "expression",
           "named": true
         },
@@ -1392,10 +1340,6 @@
       "multiple": true,
       "required": true,
       "types": [
-        {
-          "type": "any_comment",
-          "named": true
-        },
         {
           "type": "decorator",
           "named": true
@@ -1604,10 +1548,6 @@
       "required": false,
       "types": [
         {
-          "type": "any_comment",
-          "named": true
-        },
-        {
           "type": "function",
           "named": true
         },
@@ -1716,10 +1656,6 @@
       "multiple": true,
       "required": true,
       "types": [
-        {
-          "type": "any_comment",
-          "named": true
-        },
         {
           "type": "expression",
           "named": true
@@ -1916,7 +1852,8 @@
   },
   {
     "type": "comment",
-    "named": true
+    "named": true,
+    "extra": true
   },
   {
     "type": "const",
@@ -1924,7 +1861,8 @@
   },
   {
     "type": "definition_comment",
-    "named": true
+    "named": true,
+    "extra": true
   },
   {
     "type": "else",
@@ -1964,7 +1902,8 @@
   },
   {
     "type": "module_comment",
-    "named": true
+    "named": true,
+    "extra": true
   },
   {
     "type": "once",

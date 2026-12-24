@@ -1,0 +1,165 @@
+================================================================================
+Comments between call arguments
+================================================================================
+
+fn f() {
+  foo(
+    // first
+    1,
+  )
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function
+    (identifier)
+    (function_arguments)
+    (expression
+      (call
+        (identifier)
+        (call_arguments
+          (comment)
+          (call_argument
+            (expression
+              (int
+                (base10)))))))))
+
+================================================================================
+Constant from a call
+================================================================================
+
+const field: fn(State) -> State = bitwise.neg(prime)
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (constant
+    (identifier)
+    (function_type
+      (function_arguments
+        (function_argument
+          (type_definition
+            (type_identifier))))
+      (type_definition
+        (type_identifier)))
+    (constant_value
+      (expression
+        (call
+          (field_access
+            (identifier)
+            (field_identifier))
+          (call_arguments
+            (call_argument
+              (expression
+                (identifier)))))))))
+
+================================================================================
+Constant curve point
+================================================================================
+
+pub const generator =
+  #<Bls12_381, G1>"97f1d3a7"
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (constant
+    (identifier)
+    (constant_value
+      (expression
+        (curve_point
+          (type_identifier)
+          (type_identifier)
+          (string_inner))))))
+
+================================================================================
+Constructor qualified by its type
+================================================================================
+
+fn f(c) {
+  when c is {
+    Certificate.RegisterCredential { .. } -> @"r"
+  }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function
+    (identifier)
+    (function_arguments
+      (function_argument
+        (identifier)))
+    (expression
+      (when
+        (expression
+          (identifier))
+        (when_case
+          (match_pattern_fields
+            (type_identifier)
+            (type_identifier))
+          (expression
+            (string
+              (string_inner))))))))
+
+================================================================================
+Record pattern inside a constructor
+================================================================================
+
+fn f(n) {
+  Some(Rational { numerator: -n })
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function
+    (identifier)
+    (function_arguments
+      (function_argument
+        (identifier)))
+    (expression
+      (match_pattern
+        (type_identifier)
+        (match_pattern_argument
+          (match_pattern_fields
+            (type_identifier)
+            (field_capture_element
+              (identifier)
+              (expression
+                (unary_op
+                  (unary_operator)
+                  (expression
+                    (identifier)))))))))))
+
+================================================================================
+Discards in a tuple pattern
+================================================================================
+
+fn f(x) {
+  when x is {
+    (_labels, _txs) -> 1
+  }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function
+    (identifier)
+    (function_arguments
+      (function_argument
+        (identifier)))
+    (expression
+      (when
+        (expression
+          (identifier))
+        (when_case
+          (expression
+            (tuple
+              (discard)
+              (discard)))
+          (expression
+            (int
+              (base10))))))))

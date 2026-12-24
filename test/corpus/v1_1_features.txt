@@ -391,9 +391,9 @@ type Callback = fn(Int) -> Bool
 Validator with typed handlers
 ================================================================================
 
-validator route_constraint(
-  base_order_hash: ByteArray,
-  pool_mint_policy: ByteArray,
+validator withdrawal_limit(
+  owner_key: ByteArray,
+  token_policy: ByteArray,
 ) {
   withdraw(
     redeemer: List<List<Int>>,

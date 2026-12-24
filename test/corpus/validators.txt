@@ -17,16 +17,16 @@ validator {
       (function_arguments
         (function_argument
           (identifier)
-            (type_definition
-             (type_identifier)))
+          (type_definition
+            (type_identifier)))
         (function_argument
           (discard)
-            (type_definition
-             (type_identifier)))
+          (type_definition
+            (type_identifier)))
         (function_argument
           (identifier)
-            (type_definition
-             (type_identifier))))
+          (type_definition
+            (type_identifier))))
       (expression
         (bool)))))
 
@@ -101,8 +101,6 @@ validator foo(wow) {
       (expression
         (error_term)))))
 
-
-
 ================================================================================
 Vesting Validator
 ================================================================================
@@ -128,93 +126,89 @@ validator {
 --------------------------------------------------------------------------------
 
 (source_file
-      (validator
-        (function
+  (validator
+    (function
+      (identifier)
+      (function_arguments
+        (function_argument
           (identifier)
-          (function_arguments
-            (function_argument
-              (identifier)
-              (type_definition
-                (type_identifier)))
-            (function_argument
-              (discard)
-              (type_definition
-                (type_identifier)))
-            (function_argument
-              (identifier)
-              (type_definition
-                (type_identifier))))
+          (type_definition
+            (type_identifier)))
+        (function_argument
+          (discard)
+          (type_definition
+            (type_identifier)))
+        (function_argument
+          (identifier)
+          (type_definition
+            (type_identifier))))
+      (comment)
+      (comment)
+      (expression
+        (when
           (expression
-            (any_comment
-              (comment))
+            (field_access
+              (identifier)
+              (field_identifier)))
+          (when_case
             (expression
-              (any_comment
-                (comment))
-              (expression
-                (when
+              (match_pattern
+                (type_identifier)
+                (match_pattern_argument
+                  (discard))))
+            (expression
+              (logical_op_chain
+                (or_chain
                   (expression
-                    (field_access
+                    (call
                       (identifier)
-                      (field_identifier)))
-                  (when_case
-                    (expression
-                      (match_pattern
-                        (type_identifier)
-                        (match_pattern_argument
-                          (discard))))
-                    (expression
-                      (logical_op_chain
-                        (or_chain
+                      (call_arguments
+                        (call_argument
                           (expression
-                            (call
+                            (field_access
                               (identifier)
-                              (call_arguments
-                                (call_argument
-                                  (expression
-                                    (field_access
-                                      (identifier)
-                                      (field_identifier))))
-                                (call_argument
-                                  (expression
-                                    (field_access
-                                      (identifier)
-                                      (field_identifier)))))))
+                              (field_identifier))))
+                        (call_argument
                           (expression
-                            (logical_op_chain
-                              (and_chain
+                            (field_access
+                              (identifier)
+                              (field_identifier)))))))
+                  (expression
+                    (logical_op_chain
+                      (and_chain
+                        (expression
+                          (call
+                            (identifier)
+                            (call_arguments
+                              (call_argument
                                 (expression
-                                  (call
+                                  (field_access
                                     (identifier)
-                                    (call_arguments
-                                      (call_argument
-                                        (expression
-                                          (field_access
-                                            (identifier)
-                                            (field_identifier))))
-                                      (call_argument
-                                        (expression
-                                          (field_access
-                                            (identifier)
-                                            (field_identifier)))))))
+                                    (field_identifier))))
+                              (call_argument
                                 (expression
-                                  (call
+                                  (field_access
                                     (identifier)
-                                    (call_arguments
-                                      (call_argument
-                                        (expression
-                                          (field_access
-                                            (identifier)
-                                            (field_identifier)
-                                            (field_identifier))))
-                                      (call_argument
-                                        (expression
-                                          (field_access
-                                            (identifier)
-                                            (field_identifier))))))))))))))
-                  (when_case
-                    (discard)
-                    (expression
-                      (bool))))))))))
+                                    (field_identifier)))))))
+                        (expression
+                          (call
+                            (identifier)
+                            (call_arguments
+                              (call_argument
+                                (expression
+                                  (field_access
+                                    (identifier)
+                                    (field_identifier)
+                                    (field_identifier))))
+                              (call_argument
+                                (expression
+                                  (field_access
+                                    (identifier)
+                                    (field_identifier))))))))))))))
+          (when_case
+            (discard)
+            (expression
+              (bool))))))))
 
 ================================================================================
 Minting Validator from https://github.com/keyan-m/cardano-recorded-mint/blob/main/validators/cardano-recorded-mint.ak
@@ -502,54 +496,50 @@ validator(utxo_ref: OutputReference) {
             (expression
               (match_pattern
                 (type_identifier)))
+            (comment)
             (expression
-              (any_comment
-                (comment))
-              (expression
-                (unary_expect
-                  (expression
-                    (trace_if_false
-                      (expression
-                        (call
-                          (field_access
-                            (identifier)
-                            (field_identifier))
-                          (call_arguments
-                            (call_argument
-                              (expression
-                                (identifier)))
-                            (call_argument
-                              (expression
-                                (function
-                                  (function_arguments
-                                    (function_argument
-                                      (identifier)))
-                                  (expression
-                                    (bin_op
-                                      (expression
-                                        (field_access
-                                          (identifier)
-                                          (field_identifier)))
-                                      (binary_operator)
-                                      (expression
-                                        (identifier)))))))))))))))
+              (unary_expect
+                (expression
+                  (trace_if_false
+                    (expression
+                      (call
+                        (field_access
+                          (identifier)
+                          (field_identifier))
+                        (call_arguments
+                          (call_argument
+                            (expression
+                              (identifier)))
+                          (call_argument
+                            (expression
+                              (function
+                                (function_arguments
+                                  (function_argument
+                                    (identifier)))
+                                (expression
+                                  (bin_op
+                                    (expression
+                                      (field_access
+                                        (identifier)
+                                        (field_identifier)))
+                                    (binary_operator)
+                                    (expression
+                                      (identifier))))))))))))))
+            (comment)
             (expression
-              (any_comment
-                (comment))
-              (expression
-                (unary_expect
-                  (expression
-                    (trace_if_false
-                      (expression
-                        (tuple
-                          (expression
-                            (bin_op
-                              (expression
-                                (identifier))
-                              (binary_operator)
-                              (expression
-                                (bytes
-                                  (string_inner))))))))))))
+              (unary_expect
+                (expression
+                  (trace_if_false
+                    (expression
+                      (tuple
+                        (expression
+                          (bin_op
+                            (expression
+                              (identifier))
+                            (binary_operator)
+                            (expression
+                              (bytes
+                                (string_inner)))))))))))
             (expression
               (unary_expect
                 (expression
@@ -564,138 +554,128 @@ validator(utxo_ref: OutputReference) {
                             (expression
                               (int
                                 (base10)))))))))))
+            (comment)
             (expression
-              (any_comment
-                (comment))
-              (expression
-                (assignment
-                  (expect_assignment
-                    (list
-                      (match_pattern_fields
-                        (type_identifier)
-                        (field_capture_element
-                          (identifier)
-                          (expression
-                            (match_pattern
-                              (type_identifier)
-                              (match_pattern_argument
-                                (expression
-                                  (identifier))))))
-                        (field_capture_element
-                          (identifier)
-                          (expression
-                            (identifier)))))
-                    (expression
-                      (call
-                        (field_access
-                          (identifier)
-                          (field_identifier))
-                        (call_arguments
-                          (call_argument
-                            (expression
-                              (identifier)))
-                          (call_argument
-                            (expression
-                              (function
-                                (function_arguments
-                                  (function_argument
-                                    (identifier)))
-                                (expression
-                                  (bin_op
-                                    (expression
-                                      (field_access
-                                        (identifier)
-                                        (field_identifier)
-                                        (field_identifier)))
-                                    (binary_operator)
-                                    (expression
-                                      (match_pattern
-                                        (type_identifier)
-                                        (match_pattern_argument
-                                          (expression
-                                            (identifier)))))))))))))))))
-            (expression
-              (any_comment
-                (comment))
-              (expression
-                (assignment
-                  (expect_assignment
-                    (match_pattern
-                      (type_identifier))
-                    (type_definition
-                      (type_identifier))
-                    (expression
-                      (identifier))))))
-            (expression
-              (any_comment
-                (comment))
-              (expression
-                (assignment
-                  (let_assignment
-                    (identifier)
-                    (expression
-                      (call
+              (assignment
+                (expect_assignment
+                  (list
+                    (match_pattern_fields
+                      (type_identifier)
+                      (field_capture_element
                         (identifier)
-                        (call_arguments
-                          (call_argument
-                            (expression
-                              (identifier))))))))))
-            (expression
-              (any_comment
-                (comment))
-              (expression
-                (trace_if_false
+                        (expression
+                          (match_pattern
+                            (type_identifier)
+                            (match_pattern_argument
+                              (expression
+                                (identifier))))))
+                      (field_capture_element
+                        (identifier)
+                        (expression
+                          (identifier)))))
                   (expression
-                    (tuple
-                      (expression
-                        (bin_op
+                    (call
+                      (field_access
+                        (identifier)
+                        (field_identifier))
+                      (call_arguments
+                        (call_argument
                           (expression
-                            (identifier))
-                          (binary_operator)
+                            (identifier)))
+                        (call_argument
                           (expression
-                            (identifier))))))))))
+                            (function
+                              (function_arguments
+                                (function_argument
+                                  (identifier)))
+                              (expression
+                                (bin_op
+                                  (expression
+                                    (field_access
+                                      (identifier)
+                                      (field_identifier)
+                                      (field_identifier)))
+                                  (binary_operator)
+                                  (expression
+                                    (match_pattern
+                                      (type_identifier)
+                                      (match_pattern_argument
+                                        (expression
+                                          (identifier))))))))))))))))
+            (comment)
+            (expression
+              (assignment
+                (expect_assignment
+                  (match_pattern
+                    (type_identifier))
+                  (type_definition
+                    (type_identifier))
+                  (expression
+                    (identifier)))))
+            (comment)
+            (expression
+              (assignment
+                (let_assignment
+                  (identifier)
+                  (expression
+                    (call
+                      (identifier)
+                      (call_arguments
+                        (call_argument
+                          (expression
+                            (identifier)))))))))
+            (comment)
+            (expression
+              (trace_if_false
+                (expression
+                  (tuple
+                    (expression
+                      (bin_op
+                        (expression
+                          (identifier))
+                        (binary_operator)
+                        (expression
+                          (identifier)))))))))
           (when_case
             (expression
               (match_pattern
                 (type_identifier)))
+            (comment)
             (expression
-              (any_comment
-                (comment))
-              (expression
-                (assignment
-                  (expect_assignment
-                    (list
-                      (discard))
-                    (expression
-                      (call
-                        (field_access
-                          (identifier)
-                          (field_identifier))
-                        (call_arguments
-                          (call_argument
-                            (expression
-                              (identifier)))
-                          (call_argument
-                            (expression
-                              (function
-                                (function_arguments
-                                  (function_argument
-                                    (identifier)))
-                                (expression
-                                  (bin_op
-                                    (expression
-                                      (field_access
-                                        (identifier)
-                                        (field_identifier)
-                                        (field_identifier)
-                                        (field_identifier)))
-                                    (binary_operator)
-                                    (expression
-                                      (match_pattern
-                                        (type_identifier)
-                                        (match_pattern_argument
-                                          (expression
-                                            (identifier)))))))))))))))))
+              (assignment
+                (expect_assignment
+                  (list
+                    (discard))
+                  (expression
+                    (call
+                      (field_access
+                        (identifier)
+                        (field_identifier))
+                      (call_arguments
+                        (call_argument
+                          (expression
+                            (identifier)))
+                        (call_argument
+                          (expression
+                            (function
+                              (function_arguments
+                                (function_argument
+                                  (identifier)))
+                              (expression
+                                (bin_op
+                                  (expression
+                                    (field_access
+                                      (identifier)
+                                      (field_identifier)
+                                      (field_identifier)
+                                      (field_identifier)))
+                                  (binary_operator)
+                                  (expression
+                                    (match_pattern
+                                      (type_identifier)
+                                      (match_pattern_argument
+                                        (expression
+                                          (identifier))))))))))))))))
             (expression
               (bool))))))
     (function
@@ -793,51 +773,45 @@ validator(utxo_ref: OutputReference) {
                   (call_argument
                     (expression
                       (identifier)))))))))
+      (comment)
       (expression
-        (any_comment
-          (comment))
-        (expression
-          (assignment
-            (let_assignment
-              (tuple
-                (expression
-                  (identifier))
-                (expression
-                  (identifier))
-                (expression
-                  (identifier)))
+        (assignment
+          (let_assignment
+            (tuple
               (expression
-                (identifier))))))
+                (identifier))
+              (expression
+                (identifier))
+              (expression
+                (identifier)))
+            (expression
+              (identifier)))))
+      (comment)
+      (comment)
       (expression
-        (any_comment
-          (comment))
-        (expression
-          (any_comment
-            (comment))
+        (unary_expect
           (expression
-            (unary_expect
+            (trace_if_false
               (expression
-                (trace_if_false
+                (tuple
                   (expression
-                    (tuple
+                    (bin_op
                       (expression
-                        (bin_op
-                          (expression
-                            (call
-                              (field_access
-                                (identifier)
-                                (field_identifier))
-                              (call_arguments
-                                (call_argument
-                                  (expression
-                                    (identifier)))
-                                (call_argument
-                                  (expression
-                                    (int
-                                      (base10)))))))
-                          (binary_operator)
-                          (expression
-                            (identifier))))))))))))
+                        (call
+                          (field_access
+                            (identifier)
+                            (field_identifier))
+                          (call_arguments
+                            (call_argument
+                              (expression
+                                (identifier)))
+                            (call_argument
+                              (expression
+                                (int
+                                  (base10)))))))
+                      (binary_operator)
+                      (expression
+                        (identifier))))))))))
       (expression
         (unary_expect
           (expression
@@ -887,30 +861,8 @@ validator(utxo_ref: OutputReference) {
                   (field_access
                     (identifier)
                     (field_identifier))))))))
-      (expression
-        (any_comment
-          (comment))
-        (expression
-          (any_comment
-            (comment))
-          (expression
-            (assignment
-              (let_assignment
-                (tuple
-                  (expression
-                    (identifier))
-                  (expression
-                    (identifier)))
-                (expression
-                  (call
-                    (identifier)
-                    (call_arguments
-                      (call_argument
-                        (expression
-                          (identifier)))
-                      (call_argument
-                        (expression
-                          (identifier)))))))))))
+      (comment)
+      (comment)
       (expression
         (assignment
           (let_assignment
@@ -918,39 +870,42 @@ validator(utxo_ref: OutputReference) {
               (expression
                 (identifier))
               (expression
-                (identifier))
-              (expression
                 (identifier)))
             (expression
-              (identifier)))))
-      (expression
-        (assignment
-          (let_assignment
-            (tuple
-              (expression
-                (identifier))
-              (expression
-                (identifier))
-              (expression
-                (identifier)))
-            (expression
-              (identifier)))))
-      (expression
-        (any_comment
-          (comment))
-        (expression
-          (unary_expect
-            (expression
-              (trace_if_false
-                (expression
-                  (tuple
+              (call
+                (identifier)
+                (call_arguments
+                  (call_argument
                     (expression
-                      (bin_op
-                        (expression
-                          (identifier))
-                        (binary_operator)
-                        (expression
-                          (identifier)))))))))))
+                      (identifier)))
+                  (call_argument
+                    (expression
+                      (identifier)))))))))
+      (expression
+        (assignment
+          (let_assignment
+            (tuple
+              (expression
+                (identifier))
+              (expression
+                (identifier))
+              (expression
+                (identifier)))
+            (expression
+              (identifier)))))
+      (expression
+        (assignment
+          (let_assignment
+            (tuple
+              (expression
+                (identifier))
+              (expression
+                (identifier))
+              (expression
+                (identifier)))
+            (expression
+              (identifier)))))
+      (comment)
       (expression
         (unary_expect
           (expression
@@ -965,31 +920,38 @@ validator(utxo_ref: OutputReference) {
                       (expression
                         (identifier))))))))))
       (expression
-        (any_comment
-          (comment))
-        (expression
-          (any_comment
-            (comment))
+        (unary_expect
           (expression
-            (any_comment
-              (comment))
-            (expression
-              (assignment
-                (let_assignment
-                  (identifier)
+            (trace_if_false
+              (expression
+                (tuple
                   (expression
-                    (call
-                      (field_access
-                        (identifier)
-                        (field_identifier))
-                      (call_arguments
-                        (call_argument
-                          (expression
-                            (identifier)))
-                        (call_argument
-                          (expression
-                            (int
-                              (base10)))))))))))))
+                    (bin_op
+                      (expression
+                        (identifier))
+                      (binary_operator)
+                      (expression
+                        (identifier))))))))))
+      (comment)
+      (comment)
+      (comment)
+      (expression
+        (assignment
+          (let_assignment
+            (identifier)
+            (expression
+              (call
+                (field_access
+                  (identifier)
+                  (field_identifier))
+                (call_arguments
+                  (call_argument
+                    (expression
+                      (identifier)))
+                  (call_argument
+                    (expression
+                      (int
+                        (base10))))))))))
       (expression
         (assignment
           (let_assignment
@@ -1020,23 +982,7 @@ validator(utxo_ref: OutputReference) {
                       (binary_operator)
                       (expression
                         (identifier))))))))))
-      (expression
-        (any_comment
-          (comment))
-        (expression
-          (unary_expect
-            (expression
-              (trace_if_false
-                (expression
-                  (tuple
-                    (expression
-                      (bin_op
-                        (expression
-                          (identifier))
-                        (binary_operator)
-                        (expression
-                          (int
-                            (base10))))))))))))
+      (comment)
       (expression
         (unary_expect
           (expression
@@ -1052,182 +998,180 @@ validator(utxo_ref: OutputReference) {
                         (int
                           (base10)))))))))))
       (expression
-        (any_comment
-          (comment))
-        (expression
-          (any_comment
-            (comment))
+        (unary_expect
           (expression
-            (unary_expect
+            (trace_if_false
               (expression
-                (trace_if_false
+                (tuple
                   (expression
-                    (tuple
+                    (bin_op
                       (expression
-                        (bin_op
-                          (expression
-                            (call
-                              (field_access
-                                (identifier)
-                                (field_identifier))
-                              (call_arguments
-                                (call_argument
-                                  (expression
-                                    (identifier)))
-                                (call_argument
-                                  (expression
-                                    (identifier))))))
-                          (binary_operator)
-                          (expression
-                            (match_pattern
-                              (type_identifier)))))))))))))
+                        (identifier))
+                      (binary_operator)
+                      (expression
+                        (int
+                          (base10)))))))))))
+      (comment)
+      (comment)
       (expression
-        (any_comment
-          (comment))
-        (expression
-          (any_comment
-            (comment))
+        (unary_expect
           (expression
-            (assignment
-              (let_assignment
-                (identifier)
-                (expression
-                  (when
-                    (expression
-                      (identifier))
-                    (when_case
+            (trace_if_false
+              (expression
+                (tuple
+                  (expression
+                    (bin_op
                       (expression
-                        (match_pattern
-                          (type_identifier)))
-                      (expression
-                        (bool)))
-                    (when_case
-                      (expression
-                        (match_pattern
-                          (type_identifier)
-                          (match_pattern_argument
-                            (expression
-                              (identifier)))))
-                      (expression
-                        (trace_if_false
-                          (expression
-                            (tuple
+                        (call
+                          (field_access
+                            (identifier)
+                            (field_identifier))
+                          (call_arguments
+                            (call_argument
                               (expression
-                                (bin_op
-                                  (expression
-                                    (call
-                                      (field_access
-                                        (identifier)
-                                        (field_identifier))
-                                      (call_arguments
-                                        (call_argument
-                                          (expression
-                                            (identifier)))
-                                        (call_argument
-                                          (expression
-                                            (identifier))))))
-                                  (binary_operator)
-                                  (expression
-                                    (match_pattern
-                                      (type_identifier)))))))))))))))))
+                                (identifier)))
+                            (call_argument
+                              (expression
+                                (identifier))))))
+                      (binary_operator)
+                      (expression
+                        (match_pattern
+                          (type_identifier)))))))))))
+      (comment)
+      (comment)
       (expression
-        (any_comment
-          (comment))
-        (expression
-          (assignment
-            (expect_assignment
-              (list
+        (assignment
+          (let_assignment
+            (identifier)
+            (expression
+              (when
                 (expression
                   (identifier))
-                (expression
-                  (identifier)))
-              (expression
-                (call
-                  (field_access
-                    (identifier)
-                    (field_identifier))
-                  (call_arguments
-                    (call_argument
+                (when_case
+                  (expression
+                    (match_pattern
+                      (type_identifier)))
+                  (expression
+                    (bool)))
+                (when_case
+                  (expression
+                    (match_pattern
+                      (type_identifier)
+                      (match_pattern_argument
+                        (expression
+                          (identifier)))))
+                  (expression
+                    (trace_if_false
                       (expression
-                        (identifier)))
-                    (call_argument
-                      (expression
-                        (function
-                          (function_arguments
-                            (function_argument
-                              (identifier)))
+                        (tuple
                           (expression
                             (bin_op
                               (expression
-                                (field_access
-                                  (identifier)
-                                  (field_identifier)
-                                  (field_identifier)))
+                                (call
+                                  (field_access
+                                    (identifier)
+                                    (field_identifier))
+                                  (call_arguments
+                                    (call_argument
+                                      (expression
+                                        (identifier)))
+                                    (call_argument
+                                      (expression
+                                        (identifier))))))
                               (binary_operator)
                               (expression
                                 (match_pattern
-                                  (type_identifier)
-                                  (match_pattern_argument
-                                    (expression
-                                      (identifier)))))))))))))))))
+                                  (type_identifier)))))))))))))))
+      (comment)
       (expression
         (assignment
           (expect_assignment
-            (match_pattern_fields
-              (type_identifier)
-              (field_capture_element
-                (identifier)
-                (expression
-                  (match_pattern
-                    (type_identifier)
-                    (match_pattern_argument
-                      (expression
-                        (identifier))))))
-              (field_capture_element
-                (identifier)
-                (expression
-                  (identifier))))
+            (list
+              (expression
+                (identifier))
+              (expression
+                (identifier)))
             (expression
-              (identifier)))))
-      (expression
-        (assignment
-          (expect_assignment
-            (match_pattern_fields
-              (type_identifier)
-              (field_capture_element
-                (identifier)
-                (expression
-                  (match_pattern
-                    (type_identifier)
-                    (match_pattern_argument
-                      (expression
-                        (identifier))))))
-              (field_capture_element
-                (identifier)
-                (expression
-                  (identifier))))
-            (expression
-              (identifier)))))
-      (expression
-        (any_comment
-          (comment))
-        (expression
-          (any_comment
-            (comment))
-          (expression
-            (any_comment
-              (comment))
-            (expression
-              (assignment
-                (let_assignment
+              (call
+                (field_access
                   (identifier)
-                  (expression
-                    (call
-                      (identifier)
-                      (call_arguments
-                        (call_argument
-                          (expression
-                            (identifier))))))))))))
+                  (field_identifier))
+                (call_arguments
+                  (call_argument
+                    (expression
+                      (identifier)))
+                  (call_argument
+                    (expression
+                      (function
+                        (function_arguments
+                          (function_argument
+                            (identifier)))
+                        (expression
+                          (bin_op
+                            (expression
+                              (field_access
+                                (identifier)
+                                (field_identifier)
+                                (field_identifier)))
+                            (binary_operator)
+                            (expression
+                              (match_pattern
+                                (type_identifier)
+                                (match_pattern_argument
+                                  (expression
+                                    (identifier))))))))))))))))
+      (expression
+        (assignment
+          (expect_assignment
+            (match_pattern_fields
+              (type_identifier)
+              (field_capture_element
+                (identifier)
+                (expression
+                  (match_pattern
+                    (type_identifier)
+                    (match_pattern_argument
+                      (expression
+                        (identifier))))))
+              (field_capture_element
+                (identifier)
+                (expression
+                  (identifier))))
+            (expression
+              (identifier)))))
+      (expression
+        (assignment
+          (expect_assignment
+            (match_pattern_fields
+              (type_identifier)
+              (field_capture_element
+                (identifier)
+                (expression
+                  (match_pattern
+                    (type_identifier)
+                    (match_pattern_argument
+                      (expression
+                        (identifier))))))
+              (field_capture_element
+                (identifier)
+                (expression
+                  (identifier))))
+            (expression
+              (identifier)))))
+      (comment)
+      (comment)
+      (comment)
+      (expression
+        (assignment
+          (let_assignment
+            (identifier)
+            (expression
+              (call
+                (identifier)
+                (call_arguments
+                  (call_argument
+                    (expression
+                      (identifier)))))))))
       (expression
         (unary_expect
           (expression
@@ -1266,23 +1210,17 @@ validator(utxo_ref: OutputReference) {
                       (binary_operator)
                       (expression
                         (identifier))))))))))
+      (comment)
+      (comment)
+      (comment)
       (expression
-        (any_comment
-          (comment))
-        (expression
-          (any_comment
-            (comment))
-          (expression
-            (any_comment
-              (comment))
+        (assignment
+          (expect_assignment
+            (identifier)
+            (type_definition
+              (type_identifier))
             (expression
-              (assignment
-                (expect_assignment
-                  (identifier)
-                  (type_definition
-                    (type_identifier))
-                  (expression
-                    (identifier))))))))
+              (identifier)))))
       (expression
         (unary_expect
           (expression
@@ -1296,29 +1234,25 @@ validator(utxo_ref: OutputReference) {
                       (binary_operator)
                       (expression
                         (identifier))))))))))
+      (comment)
+      (comment)
       (expression
-        (any_comment
-          (comment))
-        (expression
-          (any_comment
-            (comment))
-          (expression
-            (assignment
-              (let_assignment
-                (tuple
-                  (expression
-                    (identifier))
-                  (expression
-                    (identifier))
-                  (expression
-                    (identifier)))
-                (expression
-                  (call
-                    (identifier)
-                    (call_arguments
-                      (call_argument
-                        (expression
-                          (identifier)))))))))))
+        (assignment
+          (let_assignment
+            (tuple
+              (expression
+                (identifier))
+              (expression
+                (identifier))
+              (expression
+                (identifier)))
+            (expression
+              (call
+                (identifier)
+                (call_arguments
+                  (call_argument
+                    (expression
+                      (identifier)))))))))
       (expression
         (unary_expect
           (expression

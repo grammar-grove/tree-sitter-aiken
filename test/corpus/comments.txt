@@ -70,9 +70,12 @@ use foo //// this is a module comment though
 --------------------------------------------------------------------------------
 
 (source_file
-  (import (module))
+  (import
+    (module))
   (comment)
-  (import (module))
+  (import
+    (module))
   (definition_comment)
-  (import (module))
+  (import
+    (module))
   (module_comment))

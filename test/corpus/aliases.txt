@@ -7,8 +7,11 @@ type Foo = HelloWorld
 --------------------------------------------------------------------------------
 
 (source_file
-  (type_alias (type_definition (type_identifier))
-   (type_definition (type_identifier))))
+  (type_alias
+    (type_definition
+      (type_identifier))
+    (type_definition
+      (type_identifier))))
 
 ================================================================================
 Type alias with generics
@@ -71,7 +74,6 @@ type Foo<a, b> = HelloWorld<Int, String>
       (type_argument
         (type_definition
           (type_identifier))))))
-
 
 ================================================================================
 Type alias with mixed type dependencies

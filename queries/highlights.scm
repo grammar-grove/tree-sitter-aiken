@@ -12,7 +12,8 @@
 (string) @string
 (int) @number
 (bytes) @string.special
-(any_comment) @comment
+(module_comment) @comment.documentation
+(definition_comment) @comment.documentation
 (comment) @comment
 (decorator) @attribute
 (bool) @constant.builtin
