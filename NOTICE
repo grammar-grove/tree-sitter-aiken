@@ -1,0 +1,23 @@
+tree-sitter-aiken
+
+This product includes tree-sitter-aiken by the Aiken developers (https://github.com/aiken-lang/tree-sitter-aiken),
+licensed under the Apache License, Version 2.0; see LICENSE-Apache-2.0.
+
+It contains:
+
+- in grammar.js, the repeat_separated_by helper, which upstream took from tree-sitter-gleam
+  (https://github.com/gleam-lang/tree-sitter-gleam, Apache-2.0) and tree-sitter-elixir
+  (https://github.com/elixir-lang/tree-sitter-elixir, Apache-2.0, Copyright 2021 The Elixir Team);
+- in test/corpus/validators.txt, a validator from cardano-recorded-mint
+  (https://github.com/keyan-m/cardano-recorded-mint, Apache-2.0, Copyright 2024-present Keyan Maskoot).
+
+Modifications were made to upstream's files after commit 229c5fa484468e0fd13f6264710a7f6cbb7436f1:
+
+- grammar.js: upstream pull requests 14 and 15; comments are extras; BLS12-381 point literals; constants take any
+  expression; constructors may be qualified by their type; record patterns in constructor arguments; discards in tuples.
+- queries/highlights.scm: comment captures.
+- test/: cases for the above.
+- tree-sitter.json: metadata updated. The files under src/ are generated.
+
+queries/tags.scm and test/tags/ are not part of upstream's work and are licensed under the MIT License; see LICENSE,
+which also covers the modifications listed above.

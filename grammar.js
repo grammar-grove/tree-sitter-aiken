@@ -11,10 +11,7 @@ module.exports = grammar({
     [$.trace, $.trace_if_false],
   ],
   rules: {
-    source_file: ($) =>
-      repeat(
-        choice($._definition, $.decorator),
-      ),
+    source_file: ($) => repeat(choice($._definition, $.decorator)),
     _definition: ($) =>
       choice(
         $.import,
@@ -40,30 +37,15 @@ module.exports = grammar({
         optional(seq("as", field("alias", $.identifier))),
       ),
     module: ($) => seq($._name, repeat(seq("/", $._name))),
-    unqualified_imports: ($) =>
-      seq("{", optional(repeat_separated_by($.unqualified_import, ",")), "}"),
+    unqualified_imports: ($) => seq("{", optional(repeat_separated_by($.unqualified_import, ",")), "}"),
     unqualified_import: ($) =>
       choice(
-        seq(
-          field("name", $.identifier),
-          optional(seq("as", field("alias", $.identifier))),
-        ),
-        seq(
-          field("name", $.type_identifier),
-          optional(seq("as", field("alias", $.type_identifier))),
-        ),
+        seq(field("name", $.identifier), optional(seq("as", field("alias", $.identifier)))),
+        seq(field("name", $.type_identifier), optional(seq("as", field("alias", $.type_identifier)))),
       ),
 
     // Handles type aliasing definitions
-    type_alias: ($) =>
-      seq(
-        optional("pub"),
-        optional("opaque"),
-        "type",
-        $.type_definition,
-        "=",
-        $._type_annotation,
-      ),
+    type_alias: ($) => seq(optional("pub"), optional("opaque"), "type", $.type_definition, "=", $._type_annotation),
 
     // Handle enum type definitions
     type_enum: ($) =>
@@ -72,9 +54,7 @@ module.exports = grammar({
         optional("opaque"),
         "type",
         $.type_definition,
-        block(
-          repeat1(choice($.decorator, $.type_enum_variant)),
-        ),
+        block(repeat1(choice($.decorator, $.type_enum_variant))),
       ),
     type_enum_variant: ($) =>
       choice(
@@ -82,22 +62,16 @@ module.exports = grammar({
         $.type_identifier,
         // Foo(Foo)
         // Foo(a, b)
-        seq(
-          $.type_identifier,
-          seq("(", repeat_separated_by($.type_argument, ","), ")"),
-        ),
+        seq($.type_identifier, seq("(", repeat_separated_by($.type_argument, ","), ")")),
         // Foo { bar: Baz }
         $.type_struct_inner,
       ),
 
     // Handle struct type definitions (syntax sugar for enumerations with only one element)
-    type_struct: ($) =>
-      seq(optional("pub"), optional("opaque"), "type", $.type_struct_inner),
-    type_struct_inner: ($) =>
-      seq($.type_definition, block($.type_struct_fields)),
+    type_struct: ($) => seq(optional("pub"), optional("opaque"), "type", $.type_struct_inner),
+    type_struct_inner: ($) => seq($.type_definition, block($.type_struct_fields)),
     type_struct_fields: ($) => repeat1($.type_struct_field),
-    type_struct_field: ($) =>
-      seq($.identifier, ":", $.type_argument, optional(",")),
+    type_struct_field: ($) => seq($.identifier, ":", $.type_argument, optional(",")),
 
     type_definition: ($) =>
       prec(
@@ -108,40 +82,19 @@ module.exports = grammar({
           optional(seq("<", repeat_separated_by($.type_argument, ","), ">")),
         ),
       ),
-    type_argument: ($) =>
-      field(
-        "type_argument",
-        choice($.identifier, $.type_definition, $.tuple, $.function_type),
-      ),
-    _type_annotation: ($) =>
-      choice($.type_definition, $.function_type, $.identifier, $.tuple),
+    type_argument: ($) => field("type_argument", choice($.identifier, $.type_definition, $.tuple, $.function_type)),
+    _type_annotation: ($) => choice($.type_definition, $.function_type, $.identifier, $.tuple),
 
     // Decorators: @tag(117), @list
     decorator: ($) =>
-      seq(
-        "@",
-        $.identifier,
-        optional(
-          seq(
-            "(",
-            optional(repeat_separated_by($.decorator_argument, ",")),
-            ")",
-          ),
-        ),
-      ),
-    decorator_argument: ($) =>
-      choice($.int, $.string, $.bytes, $.identifier, $.bool),
+      seq("@", $.identifier, optional(seq("(", optional(repeat_separated_by($.decorator_argument, ",")), ")"))),
+    decorator_argument: ($) => choice($.int, $.string, $.bytes, $.identifier, $.bool),
 
     validator: ($) =>
       seq(
         "validator",
         seq(optional($.identifier), optional($.function_arguments)),
-        block(
-          seq(
-            repeat(choice($.function, $.validator_hook)),
-            optional($.validator_fallback),
-          ),
-        ),
+        block(seq(repeat(choice($.function, $.validator_hook)), optional($.validator_fallback))),
       ),
 
     validator_hook: ($) =>
@@ -193,14 +146,10 @@ module.exports = grammar({
         block(repeat($._expression_or_fields)),
       ),
 
-    function_arguments: ($) =>
-      seq("(", optional(repeat_separated_by($.function_argument, ",")), ")"),
+    function_arguments: ($) => seq("(", optional(repeat_separated_by($.function_argument, ",")), ")"),
     function_argument: ($) =>
       choice(
-        prec(
-          1,
-          seq(choice($.identifier, $.discard), "via", $.expression),
-        ),
+        prec(1, seq(choice($.identifier, $.discard), "via", $.expression)),
         seq(
           choice(
             $.identifier,
@@ -216,8 +165,7 @@ module.exports = grammar({
         ),
       ),
 
-    function_type: ($) =>
-      prec(1, seq("fn", $.function_arguments, "->", $._type_annotation)),
+    function_type: ($) => prec(1, seq("fn", $.function_arguments, "->", $._type_annotation)),
 
     expression: ($) =>
       prec.right(
@@ -256,104 +204,47 @@ module.exports = grammar({
 
     // Expression that also allows match_pattern_fields — used in delimited contexts
     // (blocks, lists, tuples, call args, assignment RHS) where { can't be confused with a block start.
-    _expression_or_fields: ($) =>
-      choice($.match_pattern_fields, $.expression),
+    _expression_or_fields: ($) => choice($.match_pattern_fields, $.expression),
 
-    error_term: ($) =>
-      prec.right(seq(choice("fail", "error"), optional($.expression))),
+    error_term: ($) => prec.right(seq(choice("fail", "error"), optional($.expression))),
     tuple: ($) =>
-      seq(
-        "(",
-        repeat_separated_by(
-          choice($.type_definition, $._expression_or_fields, $.discard),
-          ",",
-        ),
-        ")",
-      ),
-    pair: ($) =>
-      seq(
-        "Pair",
-        choice("(", "<"),
-        $.expression,
-        ",",
-        $.expression,
-        choice(")", ">"),
-      ),
+      seq("(", repeat_separated_by(choice($.type_definition, $._expression_or_fields, $.discard), ","), ")"),
+    pair: ($) => seq("Pair", choice("(", "<"), $.expression, ",", $.expression, choice(")", ">")),
 
     if: ($) =>
       seq(
         "if",
         choice($.soft_cast, $.expression),
         block(repeat($._expression_or_fields)),
-        optional(
-          seq("else", choice($.if, block(repeat($._expression_or_fields)))),
-        ),
+        optional(seq("else", choice($.if, block(repeat($._expression_or_fields))))),
       ),
     // Soft-Casting: if expr is Pattern { ... } else { ... }
     soft_cast: ($) =>
-      seq(
-        $.expression,
-        "is",
-        choice($.match_pattern, $.type_definition),
-        optional(seq(":", $.type_definition)),
-      ),
-    when: ($) =>
-      seq(
-        "when",
-        $.expression,
-        "is",
-        block(repeat1($.when_case)),
-      ),
+      seq($.expression, "is", choice($.match_pattern, $.type_definition), optional(seq(":", $.type_definition))),
+    when: ($) => seq("when", $.expression, "is", block(repeat1($.when_case))),
     when_case: ($) =>
       prec.right(
         seq(
           choice($._expression_or_fields, $.discard),
-          repeat(
-            seq("|", choice($._expression_or_fields, $.discard)),
-          ),
+          repeat(seq("|", choice($._expression_or_fields, $.discard))),
           "->",
-          choice(
-            $._expression_or_fields,
-            block(repeat($._expression_or_fields)),
-          ),
+          choice($._expression_or_fields, block(repeat($._expression_or_fields))),
         ),
       ),
 
     logical_op_chain: ($) => choice($.and_chain, $.or_chain),
-    and_chain: ($) =>
-      seq("and", block(repeat_separated_by($._expression_or_fields, ","))),
-    or_chain: ($) =>
-      seq("or", block(repeat_separated_by($._expression_or_fields, ","))),
+    and_chain: ($) => seq("and", block(repeat_separated_by($._expression_or_fields, ","))),
+    or_chain: ($) => seq("or", block(repeat_separated_by($._expression_or_fields, ","))),
 
     todo: ($) => prec.right(seq("todo", optional($.expression))),
 
     unary_op: ($) => prec.right(seq($.unary_operator, $.expression)),
     unary_operator: (_$) => choice("!", "-"),
-    bin_op: ($) =>
-      prec.left(1, seq($.expression, $.binary_operator, $.expression)),
-    binary_operator: ($) =>
-      prec(
-        1,
-        choice(
-          "+",
-          "-",
-          "*",
-          "/",
-          "%",
-          "==",
-          "!=",
-          "<",
-          "<=",
-          ">",
-          ">=",
-          "&&",
-          "||",
-        ),
-      ),
+    bin_op: ($) => prec.left(1, seq($.expression, $.binary_operator, $.expression)),
+    binary_operator: ($) => prec(1, choice("+", "-", "*", "/", "%", "==", "!=", "<", "<=", ">", ">=", "&&", "||")),
 
     unary_expect: ($) => prec.right(seq("expect", $.expression)),
-    assignment: ($) =>
-      choice($.let_assignment, $.expect_assignment, $.backpass_assignment),
+    assignment: ($) => choice($.let_assignment, $.expect_assignment, $.backpass_assignment),
 
     backpass_assignment: ($) =>
       prec.right(
@@ -408,8 +299,7 @@ module.exports = grammar({
           $._expression_or_fields,
         ),
       ),
-    field_capture_element: ($) =>
-      choice($.identifier, seq($.identifier, ":", $._expression_or_fields)),
+    field_capture_element: ($) => choice($.identifier, seq($.identifier, ":", $._expression_or_fields)),
 
     // Patterns for case and expect
     match_pattern: ($) =>
@@ -417,16 +307,7 @@ module.exports = grammar({
         seq(
           optional(seq(choice($.identifier, $.type_identifier), ".")),
           $.type_identifier,
-          optional(
-            seq(
-              "(",
-              repeat_separated_by(
-                choice($.match_pattern_argument, ".."),
-                ",",
-              ),
-              ")",
-            ),
-          ),
+          optional(seq("(", repeat_separated_by(choice($.match_pattern_argument, ".."), ","), ")")),
         ),
       ),
     match_pattern_fields: ($) =>
@@ -435,38 +316,19 @@ module.exports = grammar({
           optional(seq(choice($.identifier, $.type_identifier), ".")),
           $.type_identifier,
           "{",
-          optional(
-            repeat_separated_by(
-              choice(
-                seq("..", optional($.expression)),
-                $.field_capture_element,
-              ),
-              ",",
-            ),
-          ),
+          optional(repeat_separated_by(choice(seq("..", optional($.expression)), $.field_capture_element), ",")),
           "}",
         ),
       ),
-    match_pattern_argument: ($) =>
-      choice($._expression_or_fields, $.discard),
+    match_pattern_argument: ($) => choice($._expression_or_fields, $.discard),
 
     list: ($) =>
       choice(
         "[]",
+        seq("[", repeat_separated_by(choice($._expression_or_fields, $.discard), ","), "]"),
         seq(
           "[",
-          repeat_separated_by(
-            choice($._expression_or_fields, $.discard),
-            ",",
-          ),
-          "]",
-        ),
-        seq(
-          "[",
-          repeat_separated_by(
-            choice($._expression_or_fields, $.discard),
-            ",",
-          ),
+          repeat_separated_by(choice($._expression_or_fields, $.discard), ","),
           "..",
           optional(choice($.expression, $.discard)),
           "]",
@@ -474,43 +336,23 @@ module.exports = grammar({
       ),
 
     call: ($) => seq(choice($.identifier, $.field_access), $.call_arguments),
-    call_arguments: ($) =>
-      seq("(", optional(repeat_separated_by($.call_argument, ",")), ")"),
+    call_arguments: ($) => seq("(", optional(repeat_separated_by($.call_argument, ",")), ")"),
     call_argument: ($) =>
       choice(
         $._expression_or_fields,
         block(repeat($._expression_or_fields)),
         seq($.identifier, ":", $._expression_or_fields),
       ),
-    field_access: ($) =>
-      seq(choice($.identifier, $.call), repeat1(seq(".", $.field_identifier))),
+    field_access: ($) => seq(choice($.identifier, $.call), repeat1(seq(".", $.field_identifier))),
     pipeline: ($) => prec.left(seq($.expression, "|>", $.expression)),
 
     // Constants
     constant: ($) =>
-      seq(
-        optional("pub"),
-        "const",
-        $.identifier,
-        optional(seq(":", $._type_annotation)),
-        "=",
-        $.constant_value,
-      ),
-    constant_value: ($) =>
-      choice(
-        $._expression_or_fields,
-        block(repeat($._expression_or_fields)),
-      ),
+      seq(optional("pub"), "const", $.identifier, optional(seq(":", $._type_annotation)), "=", $.constant_value),
+    constant_value: ($) => choice($._expression_or_fields, block(repeat($._expression_or_fields))),
 
     // Trace: trace expr, trace label: arg1, arg2, ...
-    trace: ($) =>
-      prec.right(
-        seq(
-          "trace",
-          $.expression,
-          optional(seq(":", repeat_separated_by($.expression, ","))),
-        ),
-      ),
+    trace: ($) => prec.right(seq("trace", $.expression, optional(seq(":", repeat_separated_by($.expression, ","))))),
     trace_if_false: ($) => seq($.expression, "?"),
 
     base10: (_$) => token(/[0-9]+/),
@@ -518,28 +360,17 @@ module.exports = grammar({
     base16: (_$) => token(/0x[0-9a-fA-F]+/),
     base2: (_$) => token(/0b[01]+/),
     base8: (_$) => token(/0o[0-7]+/),
-    int: ($) =>
-      choice($.base10_underscore, $.base16, $.base2, $.base8, $.base10),
+    int: ($) => choice($.base10_underscore, $.base16, $.base2, $.base8, $.base10),
 
     bool: (_$) => choice("True", "False"),
 
     // BLS12-381 points: #<Bls12_381, G1>"..."
-    curve_point: ($) =>
-      seq(
-        "#",
-        "<",
-        $.type_identifier,
-        ",",
-        $.type_identifier,
-        ">",
-        $.string_inner,
-      ),
+    curve_point: ($) => seq("#", "<", $.type_identifier, ",", $.type_identifier, ">", $.string_inner),
 
     string: ($) => seq("@", $.string_inner),
     bytes: ($) => seq(optional("#"), $.string_inner),
     bytearray_literal: ($) => seq("#", $.list),
-    string_inner: ($) =>
-      prec.right(seq('"', repeat(choice(/[^\\"]/, $.escape)), '"')),
+    string_inner: ($) => prec.right(seq('"', repeat(choice(/[^\\"]/, $.escape)), '"')),
     escape: (_$) => token(/\\./),
 
     //  Comments

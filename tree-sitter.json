@@ -1,34 +1,23 @@
 {
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/config.schema.json",
   "grammars": [
     {
       "name": "aiken",
-      "camelCase": "aiken",
+      "camelcase": "Aiken",
+      "title": "Aiken",
       "scope": "source.aiken",
       "path": ".",
       "file-types": ["ak"],
       "highlights": "queries/highlights.scm",
+      "tags": "queries/tags.scm",
       "injection-regex": "^aiken$"
     }
   ],
   "metadata": {
-    "version": "0.1.0",
-    "license": "Apache-2.0",
+    "version": "1.1.0",
+    "license": "Apache-2.0 AND MIT",
     "description": "Aiken grammar for tree-sitter",
-    "authors": [
-      {
-        "name": "rvcas"
-      }
-    ],
-    "links": {
-      "repository": "https://github.com/aiken-lang/tree-sitter-aiken"
-    }
-  },
-  "bindings": {
-    "c": true,
-    "go": true,
-    "node": true,
-    "python": true,
-    "rust": true,
-    "swift": true
+    "authors": [{ "name": "rvcas" }],
+    "links": { "repository": "https://github.com/grammar-grove/tree-sitter-aiken" }
   }
 }
