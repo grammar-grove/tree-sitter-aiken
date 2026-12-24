@@ -150,7 +150,11 @@ const name = "deadbeef"
 
 ================================================================================
 Constant with qualified types
-=========================================================================
+================================================================================
+
+const administrator: multisig.MultisigScript =
+  multisig.AtLeast { required: config.required, scripts: config.scripts }
+
 --------------------------------------------------------------------------------
 
 (source_file
@@ -177,10 +181,6 @@ Constant with qualified types
                   (field_identifier))))))))
 
 ================================================================================
-
-const administrator: multisig.MultisigScript =
-  multisig.AtLeast { required: config.required, scripts: config.scripts }
-=======
 Constant Int base2
 ================================================================================
 
