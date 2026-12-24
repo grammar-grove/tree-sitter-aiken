@@ -1,0 +1,272 @@
+================================================================================
+Fail and todo before the next when case
+================================================================================
+
+fn pick(items) {
+  when items is {
+    [] -> fail
+    [x, ..] -> todo
+    (a, b) -> fail @"pair"
+    #"ff" -> fail
+    1 -> a
+  }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function
+    (identifier)
+    (function_arguments
+      (function_argument
+        (identifier)))
+    (expression
+      (when
+        (expression
+          (identifier))
+        (when_case
+          (expression
+            (list))
+          (expression
+            (error_term)))
+        (when_case
+          (expression
+            (list
+              (expression
+                (identifier))))
+          (expression
+            (todo)))
+        (when_case
+          (expression
+            (tuple
+              (expression
+                (identifier))
+              (expression
+                (identifier))))
+          (expression
+            (error_term
+              (expression
+                (string
+                  (string_inner))))))
+        (when_case
+          (expression
+            (bytes
+              (string_inner)))
+          (expression
+            (error_term)))
+        (when_case
+          (expression
+            (int
+              (base10)))
+          (expression
+            (identifier)))))))
+
+================================================================================
+Via with tuple patterns
+================================================================================
+
+test sums((a, b) via both(int(), int())) {
+  a == b
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (test
+    (identifier)
+    (function_arguments
+      (function_argument
+        (tuple
+          (expression
+            (identifier))
+          (expression
+            (identifier)))
+        (expression
+          (call
+            (identifier)
+            (call_arguments
+              (call_argument
+                (expression
+                  (call
+                    (identifier)
+                    (call_arguments))))
+              (call_argument
+                (expression
+                  (call
+                    (identifier)
+                    (call_arguments)))))))))
+    (expression
+      (bin_op
+        (expression
+          (identifier))
+        (binary_operator)
+        (expression
+          (identifier))))))
+
+================================================================================
+Block expression and backpassing inside it
+================================================================================
+
+fn run(cursor) {
+  {
+    let x <- decode(cursor)
+    x
+  }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function
+    (identifier)
+    (function_arguments
+      (function_argument
+        (identifier)))
+    (expression
+      (block
+        (expression
+          (assignment
+            (backpass_assignment
+              (identifier)
+              (expression
+                (call
+                  (identifier)
+                  (call_arguments
+                    (call_argument
+                      (expression
+                        (identifier)))))))))
+        (expression
+          (identifier))))))
+
+================================================================================
+Value literals
+================================================================================
+
+const nothing: Value = {}
+
+const wallet: Value = {
+  lovelace: 5,
+  policy: { "gold": 1, "silver": -2 },
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (constant
+    (identifier)
+    (type_definition
+      (type_identifier))
+    (constant_value
+      (expression
+        (value_literal))))
+  (constant
+    (identifier)
+    (type_definition
+      (type_identifier))
+    (constant_value
+      (expression
+        (value_literal
+          (value_entry
+            (identifier)
+            (expression
+              (int
+                (base10))))
+          (value_entry
+            (identifier)
+            (expression
+              (value_literal
+                (value_entry
+                  (bytes
+                    (string_inner))
+                  (expression
+                    (int
+                      (base10))))
+                (value_entry
+                  (bytes
+                    (string_inner))
+                  (expression
+                    (unary_op
+                      (unary_operator)
+                      (expression
+                        (int
+                          (base10))))))))))))))
+
+================================================================================
+Tuple arguments, operator arguments and records in pairs
+================================================================================
+
+fn check(xs) {
+  list.foldl(xs, (0, 0), fn(n, (len, sum)) { (len + n, sum) })
+  list.sort(xs, <)
+  Pair(1, Box { value },)
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function
+    (identifier)
+    (function_arguments
+      (function_argument
+        (identifier)))
+    (expression
+      (call
+        (field_access
+          (identifier)
+          (field_identifier))
+        (call_arguments
+          (call_argument
+            (expression
+              (identifier)))
+          (call_argument
+            (expression
+              (tuple
+                (expression
+                  (int
+                    (base10)))
+                (expression
+                  (int
+                    (base10))))))
+          (call_argument
+            (expression
+              (function
+                (function_arguments
+                  (function_argument
+                    (identifier))
+                  (function_argument
+                    (tuple
+                      (expression
+                        (identifier))
+                      (expression
+                        (identifier)))))
+                (expression
+                  (tuple
+                    (expression
+                      (bin_op
+                        (expression
+                          (identifier))
+                        (binary_operator)
+                        (expression
+                          (identifier))))
+                    (expression
+                      (identifier))))))))))
+    (expression
+      (call
+        (field_access
+          (identifier)
+          (field_identifier))
+        (call_arguments
+          (call_argument
+            (expression
+              (identifier)))
+          (call_argument
+            (binary_operator)))))
+    (expression
+      (pair
+        (expression
+          (int
+            (base10)))
+        (match_pattern_fields
+          (type_identifier)
+          (field_capture_element
+            (identifier)))))))

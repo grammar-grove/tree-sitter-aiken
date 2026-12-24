@@ -9,6 +9,11 @@ module.exports = grammar({
     [$._expression_or_fields, $.trace_if_false],
     [$.pipeline, $.trace],
     [$.trace, $.trace_if_false],
+    [$.error_term],
+    [$.todo],
+    [$.block, $.when_case],
+    [$.block, $.call_argument],
+    [$.block, $.constant_value],
   ],
   rules: {
     source_file: ($) => repeat(choice($._definition, $.decorator)),
@@ -149,7 +154,10 @@ module.exports = grammar({
     function_arguments: ($) => seq("(", optional(repeat_separated_by($.function_argument, ",")), ")"),
     function_argument: ($) =>
       choice(
-        prec(1, seq(choice($.identifier, $.discard), "via", $.expression)),
+        prec(
+          1,
+          seq(choice($.identifier, $.discard, $.match_pattern, $.match_pattern_fields, $.tuple), "via", $.expression),
+        ),
         seq(
           choice(
             $.identifier,
@@ -160,6 +168,7 @@ module.exports = grammar({
             $.function_type,
             $.match_pattern,
             $.match_pattern_fields,
+            $.tuple,
           ),
           optional(seq(":", choice($.expression, $._type_annotation))),
         ),
@@ -197,6 +206,8 @@ module.exports = grammar({
             prec(2, $.unary_op),
             $.unary_expect,
             $.logical_op_chain,
+            $.block,
+            $.value_literal,
           ),
           optional(seq("as", $.identifier)),
         ),
@@ -206,10 +217,33 @@ module.exports = grammar({
     // (blocks, lists, tuples, call args, assignment RHS) where { can't be confused with a block start.
     _expression_or_fields: ($) => choice($.match_pattern_fields, $.expression),
 
-    error_term: ($) => prec.right(seq(choice("fail", "error"), optional($.expression))),
+    // A block in expression position: { let x = 1 x }
+    // `when` branches, arguments and constants keep their braces without this node.
+    block: ($) => prec.dynamic(-1, block(repeat1($._expression_or_fields))),
+
+    // Value literals: { lovelace: 42, policy: { "name": 1 } }
+    value_literal: ($) => block(optional(repeat_separated_by($.value_entry, ","))),
+    value_entry: ($) =>
+      seq(field("key", choice($.identifier, $.string, $.bytes)), ":", field("value", $._expression_or_fields)),
+
+    // `fail` and `todo` take an optional message. The next `when` clause can start like one
+    // (`[] -> fail` then `[x, ..] ->`), so both readings are parsed until `->` decides.
+    error_term: ($) =>
+      choice(
+        choice("fail", "error"),
+        // Lower precedence, so operators after the message stay part of it.
+        prec.dynamic(1, seq(choice("fail", "error"), prec(-1, $.expression))),
+      ),
     tuple: ($) =>
       seq("(", repeat_separated_by(choice($.type_definition, $._expression_or_fields, $.discard), ","), ")"),
-    pair: ($) => seq("Pair", choice("(", "<"), $.expression, ",", $.expression, choice(")", ">")),
+    pair: ($) =>
+      seq(
+        "Pair",
+        choice(
+          seq("(", $._expression_or_fields, ",", $._expression_or_fields, optional(","), ")"),
+          seq("<", $.expression, ",", $.expression, ">"),
+        ),
+      ),
 
     if: ($) =>
       seq(
@@ -228,7 +262,7 @@ module.exports = grammar({
           choice($._expression_or_fields, $.discard),
           repeat(seq("|", choice($._expression_or_fields, $.discard))),
           "->",
-          choice($._expression_or_fields, block(repeat($._expression_or_fields))),
+          choice($._expression_or_fields, block(repeat1($._expression_or_fields))),
         ),
       ),
 
@@ -236,7 +270,12 @@ module.exports = grammar({
     and_chain: ($) => seq("and", block(repeat_separated_by($._expression_or_fields, ","))),
     or_chain: ($) => seq("or", block(repeat_separated_by($._expression_or_fields, ","))),
 
-    todo: ($) => prec.right(seq("todo", optional($.expression))),
+    todo: ($) =>
+      choice(
+        "todo",
+        // Lower precedence, so operators after the message stay part of it.
+        prec.dynamic(1, seq("todo", prec(-1, $.expression))),
+      ),
 
     unary_op: ($) => prec.right(seq($.unary_operator, $.expression)),
     unary_operator: (_$) => choice("!", "-"),
@@ -340,7 +379,9 @@ module.exports = grammar({
     call_argument: ($) =>
       choice(
         $._expression_or_fields,
-        block(repeat($._expression_or_fields)),
+        block(repeat1($._expression_or_fields)),
+        // An operator passed as a function: list.sort(xs, <)
+        $.binary_operator,
         seq($.identifier, ":", $._expression_or_fields),
       ),
     field_access: ($) => seq(choice($.identifier, $.call), repeat1(seq(".", $.field_identifier))),
@@ -349,7 +390,7 @@ module.exports = grammar({
     // Constants
     constant: ($) =>
       seq(optional("pub"), "const", $.identifier, optional(seq(":", $._type_annotation)), "=", $.constant_value),
-    constant_value: ($) => choice($._expression_or_fields, block(repeat($._expression_or_fields))),
+    constant_value: ($) => choice($._expression_or_fields, block(repeat1($._expression_or_fields))),
 
     // Trace: trace expr, trace label: arg1, arg2, ...
     trace: ($) => prec.right(seq("trace", $.expression, optional(seq(":", repeat_separated_by($.expression, ","))))),
