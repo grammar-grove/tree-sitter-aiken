@@ -31,6 +31,11 @@ mise run format
 Change `grammar.js` and add a case under `test/corpus/` for every fix. Never rewrite published history: downstream
 pins commits by SHA.
 
+## Parsing notes
+
+The external scanner applies Aiken's line-break rules: a `(` that starts a line does not call what precedes it, and a
+`-` that starts a line negates. Operators nest by precedence, so `a + b * c` groups `b * c`.
+
 ## License
 
 Upstream's work is under the [Apache License 2.0](LICENSE-Apache-2.0), with upstream's authorship retained; our changes

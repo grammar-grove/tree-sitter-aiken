@@ -1,0 +1,434 @@
+==================
+Operators bind by precedence
+==================
+
+fn mix(a, b, c) {
+  a + b * c == 0 && !a || b |> negate
+}
+
+---
+
+(source_file
+  (function
+    (identifier)
+    (function_arguments
+      (function_argument
+        (identifier))
+      (function_argument
+        (identifier))
+      (function_argument
+        (identifier)))
+    (expression
+      (pipeline
+        (expression
+          (bin_op
+            (expression
+              (bin_op
+                (expression
+                  (bin_op
+                    (expression
+                      (bin_op
+                        (expression
+                          (identifier))
+                        (binary_operator)
+                        (expression
+                          (bin_op
+                            (expression
+                              (identifier))
+                            (binary_operator)
+                            (expression
+                              (identifier))))))
+                    (binary_operator)
+                    (expression
+                      (int
+                        (base10)))))
+                (binary_operator)
+                (expression
+                  (unary_op
+                    (unary_operator)
+                    (expression
+                      (identifier))))))
+            (binary_operator)
+            (expression
+              (identifier))))
+        (expression
+          (identifier))))))
+
+==================
+A parenthesis or minus on a new line starts a new expression
+==================
+
+fn lines(x) {
+  let y = x // the minus below negates
+  -y
+  y
+  - x
+  x
+  (y, x)
+}
+
+---
+
+(source_file
+  (function
+    (identifier)
+    (function_arguments
+      (function_argument
+        (identifier)))
+    (expression
+      (assignment
+        (let_assignment
+          (identifier)
+          (expression
+            (identifier)))))
+    (comment)
+    (expression
+      (unary_op
+        (unary_operator)
+        (expression
+          (identifier))))
+    (expression
+      (identifier))
+    (expression
+      (unary_op
+        (unary_operator)
+        (expression
+          (identifier))))
+    (expression
+      (identifier))
+    (expression
+      (tuple
+        (expression
+          (identifier))
+        (expression
+          (identifier))))))
+
+==================
+When branches starting with a parenthesis or a negative pattern
+==================
+
+fn pick(x) {
+  when x is {
+    Red -> other
+    (first, _) -> fail
+    -1 -> 2
+  }
+}
+
+---
+
+(source_file
+  (function
+    (identifier)
+    (function_arguments
+      (function_argument
+        (identifier)))
+    (expression
+      (when
+        (expression
+          (identifier))
+        (when_case
+          (expression
+            (match_pattern
+              (type_identifier)))
+          (expression
+            (identifier)))
+        (when_case
+          (expression
+            (tuple
+              (expression
+                (identifier))
+              (discard)))
+          (expression
+            (error_term)))
+        (when_case
+          (expression
+            (unary_op
+              (unary_operator)
+              (expression
+                (int
+                  (base10)))))
+          (expression
+            (int
+              (base10))))))))
+
+==================
+Calls on calls and on anonymous functions
+==================
+
+fn apply() {
+  add(1)(2) == fn() { wrap }()(3)
+}
+
+---
+
+(source_file
+  (function
+    (identifier)
+    (function_arguments)
+    (expression
+      (bin_op
+        (expression
+          (call
+            (call
+              (identifier)
+              (call_arguments
+                (call_argument
+                  (expression
+                    (int
+                      (base10))))))
+            (call_arguments
+              (call_argument
+                (expression
+                  (int
+                    (base10)))))))
+        (binary_operator)
+        (expression
+          (call
+            (call
+              (function
+                (function_arguments)
+                (expression
+                  (identifier)))
+              (call_arguments))
+            (call_arguments
+              (call_argument
+                (expression
+                  (int
+                    (base10)))))))))))
+
+==================
+Records as operands of expect and comparisons
+==================
+
+fn check(info, order) {
+  expect
+    Entry { index: 0 } == info
+  if order == Less {
+    True
+  } else {
+    False
+  }
+}
+
+---
+
+(source_file
+  (function
+    (identifier)
+    (function_arguments
+      (function_argument
+        (identifier))
+      (function_argument
+        (identifier)))
+    (expression
+      (unary_expect
+        (expression
+          (bin_op
+            (match_pattern_fields
+              (type_identifier)
+              (field_capture_element
+                (identifier)
+                (expression
+                  (int
+                    (base10)))))
+            (binary_operator)
+            (expression
+              (identifier))))))
+    (expression
+      (if
+        (expression
+          (bin_op
+            (expression
+              (identifier))
+            (binary_operator)
+            (expression
+              (match_pattern
+                (type_identifier)))))
+        (expression
+          (bool))
+        (expression
+          (bool))))))
+
+==================
+Literal and annotated assignment patterns
+==================
+
+fn assign(v) {
+  expect False = v
+  expect 0 = v
+  expect (a, b): (Int, Int) = v
+  v
+}
+
+---
+
+(source_file
+  (function
+    (identifier)
+    (function_arguments
+      (function_argument
+        (identifier)))
+    (expression
+      (assignment
+        (expect_assignment
+          (bool)
+          (expression
+            (identifier)))))
+    (expression
+      (assignment
+        (expect_assignment
+          (int
+            (base10))
+          (expression
+            (identifier)))))
+    (expression
+      (assignment
+        (expect_assignment
+          (tuple
+            (expression
+              (identifier))
+            (expression
+              (identifier)))
+          (tuple
+            (type_definition
+              (type_identifier))
+            (type_definition
+              (type_identifier)))
+          (expression
+            (identifier)))))
+    (expression
+      (identifier))))
+
+==================
+Parameters with patterns, labels and fuzzers
+==================
+
+fn get(Box { item, .. } as boxed: Box) -> Int {
+  item
+}
+
+bench size_of(bytes: ByteArray via any_bytes()) {
+  bytes
+}
+
+---
+
+(source_file
+  (function
+    (identifier)
+    (function_arguments
+      (function_argument
+        (match_pattern_fields
+          (type_identifier)
+          (field_capture_element
+            (identifier)))
+        (identifier)
+        (type_definition
+          (type_identifier))))
+    (type_definition
+      (type_identifier))
+    (expression
+      (identifier)))
+  (benchmark
+    (identifier)
+    (function_arguments
+      (function_argument
+        (identifier)
+        (type_definition
+          (type_identifier))
+        (expression
+          (call
+            (identifier)
+            (call_arguments)))))
+    (expression
+      (identifier))))
+
+==================
+Soft cast with a record pattern and capitals in names
+==================
+
+fn keyHash(data) {
+  if data is Box { .. }: Box {
+    toList(data)
+  } else {
+    []
+  }
+}
+
+---
+
+(source_file
+  (function
+    (identifier)
+    (function_arguments
+      (function_argument
+        (identifier)))
+    (expression
+      (if
+        (soft_cast
+          (expression
+            (identifier))
+          (match_pattern_fields
+            (type_identifier))
+          (type_definition
+            (type_identifier)))
+        (expression
+          (call
+            (identifier)
+            (call_arguments
+              (call_argument
+                (expression
+                  (identifier))))))
+        (expression
+          (list))))))
+
+==================
+Alternative separators and a trace inside a branch
+==================
+
+fn name(x) {
+  when x is {
+    A, B -> trace @"first"
+      1
+    C or D -> 2
+  }
+}
+
+---
+
+(source_file
+  (function
+    (identifier)
+    (function_arguments
+      (function_argument
+        (identifier)))
+    (expression
+      (when
+        (expression
+          (identifier))
+        (when_case
+          (expression
+            (match_pattern
+              (type_identifier)))
+          (expression
+            (match_pattern
+              (type_identifier)))
+          (expression
+            (trace
+              (expression
+                (string
+                  (string_inner)))))
+          (expression
+            (int
+              (base10))))
+        (when_case
+          (expression
+            (match_pattern
+              (type_identifier)))
+          (expression
+            (match_pattern
+              (type_identifier)))
+          (expression
+            (int
+              (base10))))))))

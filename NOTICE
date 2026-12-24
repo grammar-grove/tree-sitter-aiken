@@ -14,7 +14,8 @@ It contains:
 Modifications were made to upstream's files after commit 229c5fa484468e0fd13f6264710a7f6cbb7436f1:
 
 - grammar.js: upstream pull requests 14 and 15; comments are extras; BLS12-381 point literals; constants take any
-  expression; constructors may be qualified by their type; record patterns in constructor arguments; discards in tuples.
+  expression; constructors may be qualified by their type; record patterns in constructor arguments; discards in tuples; operator precedence, line-break rules (answered by
+  src/scanner.c, which is not part of upstream's work), curried calls and more patterns.
 - queries/highlights.scm: comment captures.
 - test/: cases for the above.
 - tree-sitter.json: metadata updated. The files under src/ are generated.

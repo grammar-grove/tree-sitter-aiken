@@ -1,14 +1,21 @@
 /** @type {import('tree-sitter-cli/dsl')}  */
 
+// How tightly operators bind, as in the Aiken parser.
+const PREC = { pipeline: 1, or: 2, and: 3, compare: 4, sum: 5, product: 6, unary: 7, postfix: 8 };
+
 module.exports = grammar({
   name: "aiken",
   extras: ($) => [/\s/, $.module_comment, $.definition_comment, $.comment],
+  // Empty tokens from the scanner: the next `(` or `-` continues the expression on its line.
+  externals: ($) => [$._call_marker, $._minus_marker, $._error_sentinel],
   conflicts: ($) => [
-    [$._type_annotation, $.expression],
-    [$._expression_or_fields, $.pipeline],
-    [$._expression_or_fields, $.trace_if_false],
-    [$.pipeline, $.trace],
-    [$.trace, $.trace_if_false],
+    [$.expression, $._trace_statement],
+    [$.type_definition, $.match_pattern, $.match_pattern_fields],
+    [$.match_pattern, $.match_pattern_fields],
+    [$.type_definition, $.match_pattern],
+    [$._expression_or_fields, $.pair],
+    [$._expression_or_fields, $._assignment_patterns],
+    [$.expression, $._assignment_patterns],
     [$.error_term],
     [$.todo],
     [$.block, $.when_case],
@@ -78,9 +85,10 @@ module.exports = grammar({
     type_struct_fields: ($) => repeat1($.type_struct_field),
     type_struct_field: ($) => seq($.identifier, ":", $.type_argument, optional(",")),
 
+    // A bare capitalized name reads as a type where it could also be a constructor.
     type_definition: ($) =>
-      prec(
-        2,
+      prec.dynamic(
+        1,
         seq(
           optional(seq($.identifier, ".")),
           $.type_identifier,
@@ -156,7 +164,13 @@ module.exports = grammar({
       choice(
         prec(
           1,
-          seq(choice($.identifier, $.discard, $.match_pattern, $.match_pattern_fields, $.tuple), "via", $.expression),
+          seq(
+            choice($.identifier, $.discard, $.match_pattern, $.match_pattern_fields, $.tuple),
+            optional(seq("as", $.identifier)),
+            optional(seq(":", $._type_annotation)),
+            "via",
+            $.expression,
+          ),
         ),
         seq(
           choice(
@@ -170,7 +184,8 @@ module.exports = grammar({
             $.match_pattern_fields,
             $.tuple,
           ),
-          optional(seq(":", choice($.expression, $._type_annotation))),
+          optional(seq("as", $.identifier)),
+          optional(seq(":", $._type_annotation)),
         ),
       ),
 
@@ -189,7 +204,7 @@ module.exports = grammar({
             $.function,
             $.list,
             $.call,
-            prec(1, $.bin_op),
+            $.bin_op,
             $.bytes,
             $.bytearray_literal,
             $.curve_point,
@@ -203,7 +218,7 @@ module.exports = grammar({
             $.tuple,
             $.pair,
             $.error_term,
-            prec(2, $.unary_op),
+            $.unary_op,
             $.unary_expect,
             $.logical_op_chain,
             $.block,
@@ -254,17 +269,26 @@ module.exports = grammar({
       ),
     // Soft-Casting: if expr is Pattern { ... } else { ... }
     soft_cast: ($) =>
-      seq($.expression, "is", choice($.match_pattern, $.type_definition), optional(seq(":", $.type_definition))),
+      seq(
+        $.expression,
+        "is",
+        choice($.match_pattern, $.match_pattern_fields, $.type_definition),
+        optional(seq(":", $.type_definition)),
+      ),
     when: ($) => seq("when", $.expression, "is", block(repeat1($.when_case))),
     when_case: ($) =>
       prec.right(
         seq(
           choice($._expression_or_fields, $.discard),
-          repeat(seq("|", choice($._expression_or_fields, $.discard))),
+          repeat(seq(choice("|", "or", ","), choice($._expression_or_fields, $.discard))),
           "->",
+          // A trace runs on into what follows it, braces or not.
+          repeat(alias($._trace_statement, $.expression)),
           choice($._expression_or_fields, block(repeat1($._expression_or_fields))),
         ),
       ),
+
+    _trace_statement: ($) => $.trace,
 
     logical_op_chain: ($) => choice($.and_chain, $.or_chain),
     and_chain: ($) => seq("and", block(repeat_separated_by($._expression_or_fields, ","))),
@@ -277,26 +301,34 @@ module.exports = grammar({
         prec.dynamic(1, seq("todo", prec(-1, $.expression))),
       ),
 
-    unary_op: ($) => prec.right(seq($.unary_operator, $.expression)),
+    unary_op: ($) => prec.right(PREC.unary, seq($.unary_operator, $._expression_or_fields)),
     unary_operator: (_$) => choice("!", "-"),
-    bin_op: ($) => prec.left(1, seq($.expression, $.binary_operator, $.expression)),
-    binary_operator: ($) => prec(1, choice("+", "-", "*", "/", "%", "==", "!=", "<", "<=", ">", ">=", "&&", "||")),
+    bin_op: ($) => {
+      const operator = (/** @type {RuleOrLiteral} */ rule) => alias(rule, $.binary_operator);
+      return choice(
+        ...[
+          [PREC.or, operator("||")],
+          [PREC.and, operator("&&")],
+          [PREC.compare, operator(choice("==", "!=", "<", "<=", ">", ">="))],
+          [PREC.sum, operator("+")],
+          // A `-` on a new line negates what follows it.
+          [PREC.sum, seq($._minus_marker, operator("-"))],
+          [PREC.product, operator(choice("*", "/", "%"))],
+        ].map(([level, op]) => prec.left(Number(level), seq($._expression_or_fields, op, $._expression_or_fields))),
+      );
+    },
+    binary_operator: (_$) => choice("+", "-", "*", "/", "%", "==", "!=", "<", "<=", ">", ">=", "&&", "||"),
 
-    unary_expect: ($) => prec.right(seq("expect", $.expression)),
+    unary_expect: ($) => prec.right(seq("expect", $._expression_or_fields)),
     assignment: ($) => choice($.let_assignment, $.expect_assignment, $.backpass_assignment),
 
     backpass_assignment: ($) =>
       prec.right(
         seq(
           choice("let", "expect"),
-          choice(
-            repeat_separated_by(choice($.identifier, $.discard), ","),
-            $.match_pattern,
-            $.match_pattern_fields,
-            $.list,
-            $.tuple,
-            $.pair,
-          ),
+          $._assignment_patterns,
+          optional(seq("as", $.identifier)),
+          optional(seq(":", $._type_annotation)),
           "<-",
           $._expression_or_fields,
         ),
@@ -306,16 +338,9 @@ module.exports = grammar({
       prec.right(
         seq(
           "let",
-          choice(
-            repeat_separated_by(choice($.identifier, $.discard), ","),
-            $.match_pattern,
-            $.match_pattern_fields,
-            $.list,
-            $.tuple,
-            $.pair,
-          ),
+          $._assignment_patterns,
           optional(seq("as", $.identifier)),
-          optional(seq(":", $.type_definition)),
+          optional(seq(":", $._type_annotation)),
           "=",
           $._expression_or_fields,
         ),
@@ -324,33 +349,39 @@ module.exports = grammar({
       prec.right(
         seq(
           "expect",
-          choice(
-            repeat_separated_by(choice($.identifier, $.discard), ","),
-            $.match_pattern,
-            $.match_pattern_fields,
-            $.list,
-            $.tuple,
-            $.pair,
-          ),
+          $._assignment_patterns,
           optional(seq("as", $.identifier)),
-          optional(seq(":", $.type_definition)),
+          optional(seq(":", $._type_annotation)),
           "=",
           $._expression_or_fields,
         ),
+      ),
+    _assignment_patterns: ($) =>
+      choice(
+        repeat_separated_by(choice($.identifier, $.discard), ","),
+        $.match_pattern,
+        $.match_pattern_fields,
+        $.list,
+        $.tuple,
+        $.pair,
+        $.int,
+        $.bool,
+        $.string,
+        $.bytes,
       ),
     field_capture_element: ($) => choice($.identifier, seq($.identifier, ":", $._expression_or_fields)),
 
     // Patterns for case and expect
     match_pattern: ($) =>
-      prec.right(
-        seq(
-          optional(seq(choice($.identifier, $.type_identifier), ".")),
-          $.type_identifier,
-          optional(seq("(", repeat_separated_by(choice($.match_pattern_argument, ".."), ","), ")")),
-        ),
+      seq(
+        optional(seq(choice($.identifier, $.type_identifier), ".")),
+        $.type_identifier,
+        optional(seq($._call_marker, "(", repeat_separated_by(choice($.match_pattern_argument, ".."), ","), ")")),
       ),
+    // Where `{` could also open a block, the fields win when both readings complete.
     match_pattern_fields: ($) =>
-      prec.right(
+      prec.dynamic(
+        1,
         seq(
           optional(seq(choice($.identifier, $.type_identifier), ".")),
           $.type_identifier,
@@ -359,6 +390,7 @@ module.exports = grammar({
           "}",
         ),
       ),
+
     match_pattern_argument: ($) => choice($._expression_or_fields, $.discard),
 
     list: ($) =>
@@ -374,7 +406,12 @@ module.exports = grammar({
         ),
       ),
 
-    call: ($) => seq(choice($.identifier, $.field_access), $.call_arguments),
+    // A `(` on a new line never calls what precedes it.
+    call: ($) =>
+      prec(
+        PREC.postfix,
+        seq(choice($.identifier, $.field_access, $.call, $.function, $.tuple), $._call_marker, $.call_arguments),
+      ),
     call_arguments: ($) => seq("(", optional(repeat_separated_by($.call_argument, ",")), ")"),
     call_argument: ($) =>
       choice(
@@ -384,8 +421,8 @@ module.exports = grammar({
         $.binary_operator,
         seq($.identifier, ":", $._expression_or_fields),
       ),
-    field_access: ($) => seq(choice($.identifier, $.call), repeat1(seq(".", $.field_identifier))),
-    pipeline: ($) => prec.left(seq($.expression, "|>", $.expression)),
+    field_access: ($) => seq(choice($.identifier, $.call, $.tuple), repeat1(seq(".", $.field_identifier))),
+    pipeline: ($) => prec.left(PREC.pipeline, seq($._expression_or_fields, "|>", $._expression_or_fields)),
 
     // Constants
     constant: ($) =>
@@ -393,8 +430,11 @@ module.exports = grammar({
     constant_value: ($) => choice($._expression_or_fields, block(repeat1($._expression_or_fields))),
 
     // Trace: trace expr, trace label: arg1, arg2, ...
-    trace: ($) => prec.right(seq("trace", $.expression, optional(seq(":", repeat_separated_by($.expression, ","))))),
-    trace_if_false: ($) => seq($.expression, "?"),
+    trace: ($) =>
+      prec.right(
+        seq("trace", $._expression_or_fields, optional(seq(":", repeat_separated_by($._expression_or_fields, ",")))),
+      ),
+    trace_if_false: ($) => prec(PREC.postfix, seq($._expression_or_fields, "?")),
 
     base10: (_$) => token(/[0-9]+/),
     base10_underscore: (_$) => token(/[0-9]+(_[0-9]+)+/),
@@ -426,9 +466,9 @@ module.exports = grammar({
     discard: ($) => $._discard_name,
     type_identifier: ($) => $._upname,
 
-    _field_name: (_$) => /[_0-9a-z]+/,
-    _discard_name: (_$) => /_[_0-9a-z]*/,
-    _name: (_$) => /[_a-z][_0-9a-z]*/,
+    _field_name: (_$) => /[_0-9a-z][_0-9a-zA-Z]*/,
+    _discard_name: (_$) => /_[_0-9a-zA-Z]*/,
+    _name: (_$) => /[_a-z][_0-9a-zA-Z]*/,
     _upname: (_$) => /[A-Z][_0-9a-zA-Z]*/,
   },
 });
