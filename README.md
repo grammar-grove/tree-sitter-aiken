@@ -36,6 +36,10 @@ pins commits by SHA.
 The external scanner applies Aiken's line-break rules: a `(` that starts a line does not call what precedes it, and a
 `-` that starts a line negates. Operators nest by precedence, so `a + b * c` groups `b * c`.
 
+A bare `fail` or `todo` may take the expression that follows as its message, even on the next line, and a `when` clause
+is only told apart at its `->`. Both readings are parsed until then, so a run of hundreds of bare `fail` or `todo`
+statements in one block takes quadratic time.
+
 ## License
 
 Upstream's work is under the [Apache License 2.0](LICENSE-Apache-2.0), with upstream's authorship retained; our changes

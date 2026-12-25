@@ -230,7 +230,11 @@ module.exports = grammar({
 
     // Expression that also allows match_pattern_fields — used in delimited contexts
     // (blocks, lists, tuples, call args, assignment RHS) where { can't be confused with a block start.
-    _expression_or_fields: ($) => choice($.match_pattern_fields, $.expression),
+    // A record pattern can be bound to a name wherever it nests: `[Foo { .. } as x]`.
+    _expression_or_fields: ($) =>
+      choice(prec.right(seq($.match_pattern_fields, optional($._pattern_alias))), $.expression),
+    _pattern_alias: ($) => seq("as", $.identifier),
+    _discard_pattern: ($) => seq($.discard, optional($._pattern_alias)),
 
     // A block in expression position: { let x = 1 x }
     // `when` branches, arguments and constants keep their braces without this node.
@@ -250,7 +254,7 @@ module.exports = grammar({
         prec.dynamic(1, seq(choice("fail", "error"), prec(-1, $.expression))),
       ),
     tuple: ($) =>
-      seq("(", repeat_separated_by(choice($.type_definition, $._expression_or_fields, $.discard), ","), ")"),
+      seq("(", repeat_separated_by(choice($.type_definition, $._expression_or_fields, $._discard_pattern), ","), ")"),
     pair: ($) =>
       seq(
         "Pair",
@@ -279,8 +283,8 @@ module.exports = grammar({
     when_case: ($) =>
       prec.right(
         seq(
-          choice($._expression_or_fields, $.discard),
-          repeat(seq(choice("|", "or", ","), choice($._expression_or_fields, $.discard))),
+          choice($._expression_or_fields, $._discard_pattern),
+          repeat(seq(choice("|", "or", ","), choice($._expression_or_fields, $._discard_pattern))),
           "->",
           // A trace runs on into what follows it, braces or not.
           repeat(alias($._trace_statement, $.expression)),
@@ -391,15 +395,15 @@ module.exports = grammar({
         ),
       ),
 
-    match_pattern_argument: ($) => choice($._expression_or_fields, $.discard),
+    match_pattern_argument: ($) => choice($._expression_or_fields, $._discard_pattern),
 
     list: ($) =>
       choice(
         "[]",
-        seq("[", repeat_separated_by(choice($._expression_or_fields, $.discard), ","), "]"),
+        seq("[", repeat_separated_by(choice($._expression_or_fields, $._discard_pattern), ","), "]"),
         seq(
           "[",
-          repeat_separated_by(choice($._expression_or_fields, $.discard), ","),
+          repeat_separated_by(choice($._expression_or_fields, $._discard_pattern), ","),
           "..",
           optional(choice($.expression, $.discard)),
           "]",

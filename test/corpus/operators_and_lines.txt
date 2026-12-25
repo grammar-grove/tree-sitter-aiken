@@ -432,3 +432,50 @@ fn name(x) {
           (expression
             (int
               (base10))))))))
+
+==================
+Names bound to nested patterns
+==================
+
+fn f(x) {
+  expect [Foo { .. } as head, _ as tail] = x
+  when x is {
+    Some(Foo { a, .. } as b) -> b
+  }
+}
+
+---
+
+(source_file
+  (function
+    (identifier)
+    (function_arguments
+      (function_argument
+        (identifier)))
+    (expression
+      (assignment
+        (expect_assignment
+          (list
+            (match_pattern_fields
+              (type_identifier))
+            (identifier)
+            (discard)
+            (identifier))
+          (expression
+            (identifier)))))
+    (expression
+      (when
+        (expression
+          (identifier))
+        (when_case
+          (expression
+            (match_pattern
+              (type_identifier)
+              (match_pattern_argument
+                (match_pattern_fields
+                  (type_identifier)
+                  (field_capture_element
+                    (identifier)))
+                (identifier))))
+          (expression
+            (identifier)))))))
